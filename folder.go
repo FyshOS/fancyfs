@@ -20,6 +20,10 @@ type FancyFolder struct {
 }
 
 func DetailsForFolder(dir fyne.URI) (*FancyFolder, error) {
+	if dir == nil {
+		return nil, nil
+	}
+
 	home, err := os.UserHomeDir()
 	if err == nil {
 		if dir.Path() == home {
