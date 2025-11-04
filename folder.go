@@ -111,6 +111,7 @@ func checkBGImage(dir fyne.URI, name string) (*FancyFolder, error) {
 			return &FancyFolder{
 				BackgroundResource: theme.NewThemedResource(res),
 				BackgroundFill:     canvas.ImageFillContain,
+				BackgroundURI:      bgFile,
 			}, nil
 		}
 	}
