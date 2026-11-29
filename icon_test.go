@@ -68,11 +68,22 @@ func TestFileIcon_Preview(t *testing.T) {
 	assert.False(t, r.base.Visible())
 	assert.Equal(t, fyne.NewPos(8, 0), r.over.Position())
 	assert.Equal(t, fyne.NewSize(64, 64), r.over.Size())
+	// the extension is still written, as it is on the standard icon
+	assert.Equal(t, ".png", r.ext.Text)
+	assert.True(t, r.ext.Visible())
+	assert.True(t, r.badge.Visible())
+	assert.Equal(t, float32(14), r.ext.TextSize)
+	assert.Equal(t, float32(64*extensionDown), r.ext.Position().Y)
+	assert.Equal(t, r.ext.Position().Y-1, r.badge.Position().Y)
+	_, _, _, alpha := r.badge.FillColor.RGBA()
+	assert.InDelta(t, 0xffff*extensionOpacity, alpha, 0x200)
 
 	// icons are reused, so other files must get the standard look back
 	icon.SetURI(storage.NewFileURI(text))
 	assert.False(t, r.preview)
 	assert.Nil(t, r.over.Image)
+	assert.False(t, r.ext.Visible())
+	assert.False(t, r.badge.Visible())
 	assert.False(t, r.over.Visible())
 	assert.True(t, r.base.Visible())
 

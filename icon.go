@@ -1,6 +1,7 @@
 package fancyfs
 
 import (
+	"image/color"
 	"os"
 	"strings"
 	"sync"
@@ -18,6 +19,14 @@ const (
 	folderInsetX      = 10.0 / 64
 	folderInsetTop    = 20.0 / 64
 	folderInsetBottom = 15.0 / 64
+)
+
+// Where the extension is written over a preview.
+const (
+	extensionDown     = 0.45
+	extensionTextSize = 0.22
+	extensionMaxLen   = 5
+	extensionOpacity  = 0.5
 )
 
 // FileIcon is an icon widget with the fancy additions drawn as well.
@@ -56,7 +65,10 @@ func (i *FileIcon) CreateRenderer() fyne.WidgetRenderer {
 
 	base := widget.NewFileIcon(i.URI)
 	over := &canvas.Image{FillMode: canvas.ImageFillContain}
-	r := &fileIconRenderer{icon: i, base: base, over: over, objects: []fyne.CanvasObject{base, over}}
+	badge := &canvas.Rectangle{}
+	ext := &canvas.Text{Alignment: fyne.TextAlignCenter}
+	r := &fileIconRenderer{icon: i, base: base, over: over, badge: badge, ext: ext,
+		objects: []fyne.CanvasObject{base, over, badge, ext}}
 	r.update()
 	return r
 }
@@ -67,6 +79,10 @@ type fileIconRenderer struct {
 	base    *widget.FileIcon
 	over    *canvas.Image
 	preview bool // over is a preview, shown in place of the base icon
+
+	// mirror the base FileIcon type with extension
+	badge   *canvas.Rectangle
+	ext     *canvas.Text
 	objects []fyne.CanvasObject
 }
 
@@ -78,6 +94,17 @@ func (r *fileIconRenderer) Layout(size fyne.Size) {
 	if r.preview {
 		r.over.Resize(fyne.NewSize(side, side))
 		r.over.Move(pos)
+
+		r.ext.TextSize = float32(int(side * extensionTextSize))
+		text := r.ext.MinSize()
+		r.ext.Resize(fyne.NewSize(side, text.Height))
+		r.ext.Move(pos.AddXY(0, side*extensionDown))
+
+		pad := text.Height / 4
+		width := fyne.Min(side, text.Width+pad*2)
+		r.badge.CornerRadius = canvas.RadiusMaximum
+		r.badge.Resize(fyne.NewSize(width, text.Height+2))
+		r.badge.Move(pos.AddXY((side-width)/2, side*extensionDown-1))
 		return
 	}
 
@@ -95,6 +122,8 @@ func (r *fileIconRenderer) Refresh() {
 	r.Layout(r.icon.Size())
 
 	r.over.Refresh()
+	r.badge.Refresh()
+	r.ext.Refresh()
 	canvas.Refresh(r.icon)
 }
 
@@ -129,6 +158,23 @@ func (r *fileIconRenderer) update() {
 
 	r.over.Hidden = r.over.File == "" && r.over.Resource == nil && r.over.Image == nil
 	r.base.Hidden = r.preview
+
+	r.ext.Text = ""
+	if r.preview {
+		r.ext.Text = u.Extension()
+		if len(r.ext.Text) > extensionMaxLen {
+			r.ext.Text = r.ext.Text[:extensionMaxLen]
+		}
+	}
+	// the colours of the standard icon, so the text reads over any picture
+	th := r.icon.Theme()
+	v := fyne.CurrentApp().Settings().ThemeVariant()
+	fill := color.NRGBAModel.Convert(th.Color(theme.ColorNameForeground, v)).(color.NRGBA)
+	fill.A = uint8(float32(fill.A) * extensionOpacity)
+	r.badge.FillColor = fill
+	r.ext.Color = th.Color(theme.ColorNameBackground, v)
+	r.ext.Hidden = r.ext.Text == ""
+	r.badge.Hidden = r.ext.Hidden
 }
 
 // loaded is called once the details of u have been read in the background,
