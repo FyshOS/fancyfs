@@ -75,8 +75,10 @@ func TestDetailsForFile_NoMetadata(t *testing.T) {
 	assert.Nil(t, os.Mkdir(folder, 0o755))
 	remote, _ := storage.ParseURI("https://example.com/pic.png")
 
-	for _, u := range []fyne.URI{storage.NewFileURI(broken), storage.NewFileURI(text),
-		storage.NewFileURI(folder), remote} {
+	for _, u := range []fyne.URI{
+		storage.NewFileURI(broken), storage.NewFileURI(text),
+		storage.NewFileURI(folder), remote,
+	} {
 		ff, err := DetailsForFile(u)
 		assert.Nil(t, ff, u.String())
 		assert.Equal(t, ErrNoMetadata, err, u.String())

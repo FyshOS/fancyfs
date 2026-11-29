@@ -67,8 +67,10 @@ func (i *FileIcon) CreateRenderer() fyne.WidgetRenderer {
 	over := &canvas.Image{FillMode: canvas.ImageFillContain}
 	badge := &canvas.Rectangle{}
 	ext := &canvas.Text{Alignment: fyne.TextAlignCenter}
-	r := &fileIconRenderer{icon: i, base: base, over: over, badge: badge, ext: ext,
-		objects: []fyne.CanvasObject{base, over, badge, ext}}
+	r := &fileIconRenderer{
+		icon: i, base: base, over: over, badge: badge, ext: ext,
+		objects: []fyne.CanvasObject{base, over, badge, ext},
+	}
 	r.update()
 	return r
 }
