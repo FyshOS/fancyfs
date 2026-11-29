@@ -27,7 +27,7 @@ func TestFileIcon_Folder(t *testing.T) {
 	r := test.WidgetRenderer(icon).(*fileIconRenderer)
 	icon.Resize(fyne.NewSize(64, 64))
 
-	assert.Equal(t, filepath.Join(fancy, ".background.png"), r.over.File)
+	assert.Equal(t, filepath.ToSlash(filepath.Join(fancy, ".background.png")), r.over.File)
 	assert.Equal(t, canvas.ImageFillCover, r.over.FillMode)
 	assert.True(t, r.over.Visible())
 	assert.True(t, r.base.Visible())
@@ -44,7 +44,7 @@ func TestFileIcon_Folder(t *testing.T) {
 	later := time.Now().Add(time.Minute)
 	assert.Nil(t, os.Chtimes(plain, later, later))
 	icon.Refresh()
-	assert.Equal(t, filepath.Join(plain, ".background.png"), r.over.File)
+	assert.Equal(t, filepath.ToSlash(filepath.Join(plain, ".background.png")), r.over.File)
 }
 
 func TestFileIcon_Preview(t *testing.T) {
