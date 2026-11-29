@@ -36,3 +36,25 @@ if ff, _ := fancyfs.DetailsForFolder(folderURI); ff != nil {
 		s.over.FillMode = ff.BackgroundFill
 	}
 ```
+
+### Preview an image file
+
+Image files have a small preview that can be shown in place of their icon.
+Loading is done in the background, so ask again once `loaded` is called.
+
+```go
+preview := &canvas.Image{FillMode: canvas.ImageFillContain}
+
+var show func()
+show = func() {
+	ff, err := fancyfs.DetailsForFileAsync(fileURI, func() { fyne.Do(show) })
+	if err != nil {
+		return // fancyfs.ErrLoading for now, or fancyfs.ErrNoMetadata if there is no preview
+	}
+
+	preview.Image = ff.PreviewImage       // raster images
+	preview.Resource = ff.PreviewResource // vector images
+	preview.Refresh()
+}
+show()
+```
