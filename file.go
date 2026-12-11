@@ -15,6 +15,7 @@ import (
 	"fyne.io/fyne/v2"
 	"golang.org/x/image/draw"
 
+	_ "github.com/gen2brain/h265/heic"
 	_ "golang.org/x/image/bmp"
 	_ "golang.org/x/image/tiff"
 	_ "golang.org/x/image/webp"
@@ -146,7 +147,7 @@ func statPreviewable(file fyne.URI) (os.FileInfo, error) {
 		return nil, ErrNoMetadata
 	}
 	switch strings.ToLower(file.Extension()) {
-	case ".png", ".jpg", ".jpeg", ".gif", ".webp", ".bmp", ".tif", ".tiff", ".svg":
+	case ".png", ".jpg", ".jpeg", ".gif", ".webp", ".bmp", ".tif", ".tiff", ".heic", ".heif", ".svg":
 	default:
 		return nil, ErrNoMetadata
 	}

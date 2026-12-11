@@ -42,6 +42,15 @@ func TestDetailsForFile(t *testing.T) {
 	assert.Equal(t, image.Pt(20, 10), ff.PreviewImage.Bounds().Size())
 }
 
+func TestDetailsForFile_HEIC(t *testing.T) {
+	path, err := filepath.Abs(filepath.Join("testdata", "photo.heic")) // 400x200
+	assert.Nil(t, err)
+
+	ff, err := DetailsForFile(storage.NewFileURI(path))
+	assert.Nil(t, err)
+	assert.Equal(t, image.Pt(PreviewSize, PreviewSize/2), ff.PreviewImage.Bounds().Size())
+}
+
 func TestDetailsForFile_Changed(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "pic.png")
 	pic := writeTestPNG(t, path, 400, 100)

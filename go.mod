@@ -1,9 +1,10 @@
 module github.com/FyshOS/fancyfs
 
-go 1.19
+go 1.24
 
 require (
 	fyne.io/fyne/v2 v2.7.0
+	github.com/gen2brain/h265 v0.3.2
 	github.com/stretchr/testify v1.11.1
 	golang.org/x/image v0.24.0
 )
